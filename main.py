@@ -114,7 +114,10 @@ class Bot:
         if len(history) > LOOKBACK:
             momentum = history[-1] / history[-1 - LOOKBACK] - 1.0
             last_two_up = history[-1] > history[-2] > history[-3]
-            if momentum >= ENTRY_RETURN and last_two_up:
+            # Skip a single-candle spike: the last candle alone must
+            # not account for most of the move being chased.
+            last_jump = history[-1] / history[-2] - 1.0
+            if momentum >= ENTRY_RETURN and last_two_up and last_jump < momentum * 0.6:
                 self.pending[asset] = ("buy", t)
                 return BUY
         return HOLD
